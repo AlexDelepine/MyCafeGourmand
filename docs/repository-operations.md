@@ -1,7 +1,38 @@
 # Repository operations
 
-This document covers repository automation and GitHub settings. It does not
-provision Azure resources, deploy the site, or select an external service.
+This document covers repository automation, GitHub settings, and session
+coordination. It does not provision Azure resources, deploy the site, or select
+an external service.
+
+## Provisional content-publication policy
+
+The local M1 foundation in `src/content/recipe-publication-policy.ts` models the
+[reviewed independent-validator contract](recipe-editor-contracts.md#d6-concrete-candidate-independent-enforcement-design).
+It is not an Actions workflow or installed App. An exhaustive bounded whole-tree
+comparison permits only the one selected canonical EN/FR/RU export and the exact
+publication index, with regular-file modes and exact noncontent checkpoint bytes.
+Originals, code, schemas, inventory, manifests, workflows, lockfiles and documents
+are outside that content lane. The mandatory trusted callback validates the full
+prospective catalog and media closure, not a changed-file subset.
+
+Checkpoint admission and immutable publication receipts are separate externally
+authenticated inputs, never browser/candidate flags. Code admission requires exact
+owner and independent eligible human review bindings; the distinct validator-App
+issuer cannot be the writer or Actions App. Head/base/tree/checkpoint, original and
+prior-index digests, selected revision/public base/export and catalog/media facts
+are bound and refreshed through explicit CAS. Unrelated queued edits regenerate a
+sorted index without losing the selected revision; same-recipe conflicts fail
+explicitly. Pure save/restore/fence helpers are **not a durable queue or private
+store**, and workflow concurrency is not substituted for either.
+
+Local tests use explicitly synthetic authority/issuer facts. The full-corpus proof
+exercises the real catalog callback against a complete reviewed Git checkpoint tree.
+It does not establish real required-check head/merge association, an App installation,
+independent reviewer access, standing Mom authority or configured GitHub enforcement.
+Those require the separately authorized scratch experiment and later service/policy
+approval. The current owner-only family workflow and all production/upstream gates
+are unchanged; routine Mom publication is the product goal, not a claim about today's
+settings. No settings, credentials or external service are changed by this code.
 
 ## Versioned automation
 
@@ -24,10 +55,19 @@ additional `security-events: write` permission needed to publish its analysis.
 Linux checks include the fixture family-test origin environment so release
 test fixtures cannot accidentally inherit the deployment profile. This does
 not configure a live Azure origin or provide credentials.
+Every workflow job running `npm run check` fetches complete Git history: Linux CI,
+deployment preparation, and the family-test build job. The publication-corpus
+proof verifies an exact reviewed checkpoint, its parent, and its complete tree.
+A shallow checkout cannot satisfy that evidence requirement; credentials,
+manual dispatch, environment approvals, and upload boundaries are unchanged.
 
 All third-party workflow steps use immutable commit SHAs with a nearby release
 comment. Dependabot proposes action updates, but a reviewer must verify that a
 new SHA belongs to the stated official release before merging it.
+CodeQL's `init` and `analyze` must use the same release; the Dependabot
+`codeql` group keeps those updates together. Verify action ancestry as well as
+repository ownership: the Azure action's `v0.0.1-preview` branch is older than
+the maintained `v1` pin and is not an upgrade.
 
 The Copilot setup workflow has the required single `copilot-setup-steps` job.
 It must exist on the default branch before Copilot cloud agent uses it. Its
@@ -81,6 +121,16 @@ delegation tools. Supply its diff (or readable before/after artifacts) and test
 results; do not expect it to obtain a Git diff through a shell or run validation.
 A profile describes a review role, not a sandbox or mandatory approval gate.
 
+The Copilot setup workflow installs dependencies; it does not run the full
+corpus check. Copilot's cloud host overrides `actions/checkout` fetch depth, so
+adding `fetch-depth: 0` there would not guarantee checkpoint availability.
+For Copilot, Codex/ChatGPT cloud, and other limited-history workspaces, verify
+the exact reviewed commit and its parent locally before running checks. If
+either is absent, fetch the approved history (`git fetch --unshallow` for a
+shallow clone, or fetch the reviewed commit and its parent explicitly). The
+corpus proof fails closed with this recovery guidance; do not skip it or
+substitute the current checkout as the reviewed checkpoint.
+
 Keep discovery/frontmatter/tool assumptions aligned with the official references:
 
 - [Custom instruction support](https://docs.github.com/en/copilot/reference/custom-instructions-support)
@@ -91,6 +141,36 @@ Keep discovery/frontmatter/tool assumptions aligned with the official references
 - [Cloud-agent environment setup](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment)
 - [Codex `AGENTS.md` discovery](https://developers.openai.com/codex/guides/agents-md/)
 - [Codex Agent Skills](https://developers.openai.com/codex/skills/)
+
+## Multi-session coordination
+
+Use one executing session per shared mutation scope; do not start competing
+uploads or deployments while that session is still working. Independent
+investigation and disjoint scopes may run in parallel. Handoffs should identify
+the repository/ref, relevant artifact identity, completed actions, the bounds
+of existing authorization, and the next unresolved gate. Keep private evidence
+private and report sanitized results and coded failures.
+
+When the harness supports completion notifications, wait for an actionable
+handoff rather than repeatedly issuing blocking status reads or unchanged
+waiting messages. Pause execution that depends on an owner decision or another
+session's result; continuation reminders are neither approval nor evidence that
+the dependency is ready. Refresh live status when the user asks for it.
+
+An idle session is not proof that its requested outcome is complete. Check the
+handoff against the requested boundary: local edits, a commit, an open pull
+request, an upload, and acceptance are different outcomes. Idleness does not
+authorize archival of a worktree holding private inputs or unfinished work.
+
+### Fork handoffs
+
+Before GitHub operations, verify the exact selected repository and the pull
+request's base/head repositories where applicable. Explicitly target that
+repository rather than relying on a client's fork/upstream default. Git
+synchronization transfers code, not branch protections, required checks,
+environments, variables, secrets, or authorization. Verify those separately in
+the destination repository; a fork-specific test exception does not apply to
+upstream or production.
 
 ## Administrator-owned launch gates
 
@@ -174,6 +254,15 @@ settings are active.
 
 - Review Dependabot pull requests as ordinary code changes; do not auto-merge a
   major runtime, framework, build, or action update.
+- Keep Next.js and `eslint-config-next` aligned. The Next.js PostCSS override
+  retains the patched 8.5.25 release over its older exact dependency. The
+  `typescript-estree`-scoped minimatch override uses the patched 11.x API because
+  the advisories affect its upstream 10.x range; do not apply that major
+  override to ESLint's separate 3.x consumers. Recheck both overrides against
+  upstream ranges and `npm audit` during dependency updates.
+- After upgrading Zod, review and regenerate the derived IDE schema as described
+  in [`content/README.md`](../content/README.md). Assert structured validation
+  issue codes and paths rather than library-owned English error wording.
 - Keep `.nvmrc`, `package.json` engines, Node type major, Windows launcher
   check, CI, Copilot setup, and user documentation aligned.
 - Resolve CodeQL findings at their source. Suppression requires a documented,
